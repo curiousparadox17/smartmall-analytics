@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="info-banner warn" id="dashboardModeBanner">
+  <i class="bi bi-broadcast"></i>
+  <span id="dashboardModeText">Loading telemetry mode...</span>
+</div>
+
+<!-- 4 Top KPI Cards -->
+<section class="kpi-grid">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">Total Customers Inside Mall</div>
+        <div class="kpi-value" id="kpiCustomers">--</div>
+      </div>
+      <div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span id="kpiOccPct">Across all active zones</span>
+      <span class="delta-pill delta-neutral" id="kpiCustomersDelta">0%</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">Total Entries Today</div>
+        <div class="kpi-value" id="kpiEntries">--</div>
+      </div>
+      <div class="kpi-icon cyan"><i class="bi bi-box-arrow-in-right"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span>Inbound gate crossings</span>
+      <span class="delta-pill delta-neutral" id="kpiEntriesDelta">0%</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">Total Exits Today</div>
+        <div class="kpi-value" id="kpiExits">--</div>
+      </div>
+      <div class="kpi-icon purple"><i class="bi bi-box-arrow-right"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span>Outbound gate crossings</span>
+      <span class="delta-pill delta-neutral" id="kpiExitsDelta">0%</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">Currently Crowded Zones</div>
+        <div class="kpi-value" id="kpiCrowded">--</div>
+      </div>
+      <div class="kpi-icon orange"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span id="kpiTotalZones">High or Critical density</span>
+      <a href="/zones" class="badge badge-info">Inspect &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- A. Live Crowd Overview + B. Zone-Wise Distribution -->
+<section class="grid-12-8">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Live Crowd Overview</div>
+        <div class="card-subtitle">Customer footfall &amp; occupancy trajectory</div>
+      </div>
+      <div class="btn-group" id="rangeTabs">
+        <button class="tab-btn" data-range="1h">Last 1h</button>
+        <button class="tab-btn active" data-range="today">Today</button>
+        <button class="tab-btn" data-range="7d">Last 7d</button>
+        <button class="tab-btn" data-range="30d">Last 30d</button>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="liveCrowdChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Zone-Wise Crowd Distribution</div>
+        <div class="card-subtitle">Real-time occupancy vs zone capacity</div>
+      </div>
+      <a href="/zones" class="btn btn-sm btn-outline">Manage</a>
+    </div>
+    <div id="zoneDistributionList"></div>
+  </div>
+</section>
+
+<!-- C. Interactive 2D Mall Floor Plan + D. Recent Alerts -->
+<section class="grid-12-8">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Crowd Density Overview (Interactive 2D Mall Floor Plan)</div>
+        <div class="card-subtitle">Click or hover any zone block for live density &amp; staffing details</div>
+      </div>
+      <div class="btn-group" style="font-size:0.74rem;">
+        <span class="badge badge-low">Low</span>
+        <span class="badge badge-moderate">Moderate</span>
+        <span class="badge badge-high">High</span>
+        <span class="badge badge-critical">Critical</span>
+      </div>
+    </div>
+    <div class="floorplan-grid" id="floorplanGrid"></div>
+    <div id="floorplanInspector" style="margin-top:14px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border-color);font-size:0.85rem;">
+      Click or hover over any zone tile above to inspect capacity, occupancy, and assigned staff.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Recent System Alerts</div>
+        <div class="card-subtitle">Automated threshold &amp; queue notifications</div>
+      </div>
+      <a href="/alerts" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div id="recentAlertsList"></div>
+  </div>
+</section>
+
+<!-- E. Staff Deployment Summary -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Staff Deployment Summary</div>
+      <div class="card-subtitle">Current coverage vs AI-recommended demand allocation</div>
+    </div>
+    <a href="/staff" class="btn btn-sm btn-primary"><i class="bi bi-people"></i> Open Staff Optimizer</a>
+  </div>
+  <div class="kpi-grid" style="margin-bottom:14px;">
+    <div style="padding:12px;background:#f8fafc;border-radius:10px;">
+      <div class="kpi-label">Total Staff Available</div>
+      <div style="font-size:1.5rem;font-weight:800;" id="staffAvailable">--</div>
+    </div>
+    <div style="padding:12px;background:#f8fafc;border-radius:10px;">
+      <div class="kpi-label">Staff Currently Deployed</div>
+      <div style="font-size:1.5rem;font-weight:800;" id="staffDeployed">--</div>
+    </div>
+    <div style="padding:12px;background:#f8fafc;border-radius:10px;">
+      <div class="kpi-label">Staff Required</div>
+      <div style="font-size:1.5rem;font-weight:800;" id="staffRequired">--</div>
+    </div>
+    <div style="padding:12px;background:#fff7ed;border-radius:10px;">
+      <div class="kpi-label">Additional Staff Shortage</div>
+      <div style="font-size:1.5rem;font-weight:800;color:var(--orange);" id="staffShortage">--</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Zone</th>
+          <th>Current Crowd</th>
+          <th>Current Staff</th>
+          <th>Recommended Staff</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="staffSummaryTable"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- F. IoT Hardware Monitoring (ESP32 + HC-SR04 + LEDs) -->
+<section class="card" id="iotHardwareSection" style="margin-top:22px;">
+  <div class="card-header">
+    <div>
+      <div class="card-title">IoT Hardware Monitoring <span class="badge badge-moderate" id="hwSourceBadge">SIMULATED</span></div>
+      <div class="card-subtitle" id="hwCommStatus">Checking ESP32 &amp; HC-SR04 sensor status...</div>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn btn-sm btn-outline" id="hwToggleSimBtn"><i class="bi bi-cpu"></i> Toggle Simulation</button>
+      <button type="button" class="btn btn-sm btn-cyan" id="hwSimTickBtn"><i class="bi bi-activity"></i> Simulate Sensor Reading</button>
+      <button type="button" class="btn btn-sm btn-outline" id="hwResetCountBtn"><i class="bi bi-arrow-counterclockwise"></i> Reset Counter</button>
+    </div>
+  </div>
+
+  <div class="info-banner warn" id="hwModeBanner" style="margin-bottom:16px;">
+    <i class="bi bi-motherboard"></i>
+    <span id="hwModeBannerText">Hardware Simulation Mode active. Readings below are clearly labeled SIMULATED until a physical ESP32 connects.</span>
+  </div>
+
+  <div class="kpi-grid" style="margin-bottom:16px;">
+    <div class="hw-metric-box">
+      <div class="kpi-label">ESP32 Connection Status</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="badge badge-moderate" id="hwConnStatus">Offline</span>
+        <code id="hwDeviceId" style="font-size:0.78rem;">ESP32-GATE-01</code>
+      </div>
+      <div class="hw-meta" id="hwEndpointHint">LAN API: --</div>
+    </div>
+
+    <div class="hw-metric-box">
+      <div class="kpi-label">Ultrasonic Distance &amp; Presence</div>
+      <div style="font-size:1.55rem;font-weight:800;" id="hwDistance">-- cm</div>
+      <div class="hw-meta">Presence: <strong id="hwPresence">Waiting...</strong></div>
+    </div>
+
+    <div class="hw-metric-box">
+      <div class="kpi-label">Detected Entrance Events</div>
+      <div style="font-size:1.55rem;font-weight:800;color:var(--accent-blue);" id="hwEventsCount">0</div>
+      <div class="hw-meta">Latest reading: <span id="hwLastTimestamp">--</span></div>
+    </div>
+
+    <div class="hw-metric-box">
+      <div class="kpi-label">Occupancy LED Indicator</div>
+      <div class="hw-led-row">
+        <span class="hw-led-dot green" id="hwLedDot" aria-hidden="true"></span>
+        <strong id="hwLedLabel">GREEN (Normal Occupancy)</strong>
+      </div>
+      <div class="hw-meta">Threshold: <strong id="hwThresholdText">10</strong> events</div>
+    </div>
+  </div>
+
+  <div class="hw-controls-bar">
+    <form id="hwThresholdForm" class="hw-threshold-form">
+      <label for="hwThresholdInput">Occupancy Threshold (Red LED above):</label>
+      <input type="number" id="hwThresholdInput" class="form-control" min="1" max="10000" value="10" required style="width:96px;padding:6px 10px;" />
+      <label for="hwRangeInput">Range (cm):</label>
+      <input type="number" id="hwRangeInput" class="form-control" min="5" max="400" value="80" required style="width:84px;padding:6px 10px;" />
+      <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-sliders"></i> Save Threshold</button>
+    </form>
+  </div>
+
+  <div class="table-wrap" style="margin-top:14px;">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Device ID</th>
+          <th>Distance (cm)</th>
+          <th>Presence</th>
+          <th>Counted Event</th>
+          <th>LED</th>
+          <th>Data Source</th>
+        </tr>
+      </thead>
+      <tbody id="hwHistoryTable">
+        <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No sensor readings recorded yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

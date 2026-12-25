@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>Intelligent Staff Optimization</h2>
+    <p class="page-subtitle">Rule-based &amp; demand-weighted deployment based on occupancy, 30-min forecast, and staffing ratios</p>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="generateStaffPlanBtn"><i class="bi bi-calculator"></i> Generate Staff Allocation Plan</button>
+    <button class="btn btn-success" id="applyStaffPlanBtn"><i class="bi bi-check2-circle"></i> Apply &amp; Save Plan</button>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Available Staff</div>
+    <div class="kpi-value" id="stfAvail">--</div>
+    <div class="kpi-footer"><span>Active mall roster + standby</span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Deployed Staff</div>
+    <div class="kpi-value" id="stfDeployed">--</div>
+    <div class="kpi-footer"><span>Standby reserve: <strong id="stfStandby">--</strong></span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Recommended Staff</div>
+    <div class="kpi-value" id="stfRecommended">--</div>
+    <div class="kpi-footer"><span>Ratio: <strong id="stfRatio">--</strong></span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Additional Staff Required</div>
+    <div class="kpi-value" style="color:var(--orange);" id="stfShortage">--</div>
+    <div class="kpi-footer"><span id="stfShortageZones">--</span></div>
+  </div>
+</section>
+
+<section class="grid-12-8">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Staff Allocation Recommendations</div>
+        <div class="card-subtitle">Calculated dynamically from zone occupancy, capacity, and predicted demand</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mall Zone</th>
+            <th>Current Crowd</th>
+            <th>+30m Pred</th>
+            <th>Current Staff</th>
+            <th>Recommended Staff</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="staffRecTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Staff Distribution Chart</div>
+        <div class="card-subtitle">Current vs Recommended staff per zone</div>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="staffDistChart"></canvas></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div class="card-title">Recent Applied Allocation History</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Zone</th>
+          <th>Previous</th>
+          <th>Recommended</th>
+          <th>Applied</th>
+          <th>Action</th>
+          <th>Rationale</th>
+        </tr>
+      </thead>
+      <tbody id="staffHistoryBody"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/staff.js') }}"></script>
+{% endblock %}

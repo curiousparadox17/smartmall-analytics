@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="info-banner" id="cvModeBanner">
+  <i class="bi bi-shield-lock"></i>
+  <div>
+    <strong>Privacy &amp; CV Transparency:</strong>
+    <span id="cvPrivacyText">Anonymous human detection &amp; centroid tracking only. Facial recognition is disabled.</span>
+  </div>
+</div>
+
+<section class="grid-12-8">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Computer Vision Crowd Stream</div>
+        <div class="card-subtitle" id="cvSourceLabel">Standby &mdash; Select an input source below</div>
+      </div>
+      <span class="badge badge-info" id="cvModePill">DEMO MODE</span>
+    </div>
+
+    <div class="video-stage">
+      <img id="cvVideoFeed" src="/api/monitoring/feed" alt="Live Crowd Monitoring Stream" />
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center;justify-content:space-between;">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startDemoVideoBtn">
+          <i class="bi bi-play-circle"></i> Start Demo Sample Video
+        </button>
+        <button class="btn btn-cyan" id="startWebcamBtn">
+          <i class="bi bi-webcam"></i> Start Webcam
+        </button>
+        <button class="btn btn-danger" id="stopMonitoringBtn">
+          <i class="bi bi-stop-circle"></i> Stop Monitoring
+        </button>
+      </div>
+
+      <form id="uploadVideoForm" style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="videoFileInput" accept=".mp4,.avi,.mov,.mkv,.webm" class="form-control" style="padding:6px;max-width:220px;" />
+        <button type="submit" class="btn btn-purple"><i class="bi bi-upload"></i> Upload CCTV Video</button>
+      </form>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Live Detection Telemetry</div>
+        <span class="badge badge-low" id="cvProcStatus">Standby</span>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px;">
+        <div style="padding:12px;background:#f8fafc;border-radius:10px;">
+          <div class="kpi-label">People Detected</div>
+          <div style="font-size:1.75rem;font-weight:800;color:var(--accent-blue);" id="cvDetected">0</div>
+        </div>
+        <div style="padding:12px;background:#f8fafc;border-radius:10px;">
+          <div class="kpi-label">Avg Occupancy</div>
+          <div style="font-size:1.75rem;font-weight:800;color:var(--accent-purple);" id="cvAvgOcc">0.0</div>
+        </div>
+        <div style="padding:12px;background:#ecfdf5;border-radius:10px;">
+          <div class="kpi-label">Entry Count</div>
+          <div style="font-size:1.75rem;font-weight:800;color:var(--green);" id="cvEntries">0</div>
+        </div>
+        <div style="padding:12px;background:#fff7ed;border-radius:10px;">
+          <div class="kpi-label">Exit Count</div>
+          <div style="font-size:1.75rem;font-weight:800;color:var(--orange);" id="cvExits">0</div>
+        </div>
+      </div>
+
+      <div style="font-size:0.82rem;color:var(--text-secondary);background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--border-color);">
+        <div><strong>Detector Engine:</strong> <span id="cvEngineName">--</span></div>
+        <div style="margin-top:4px;"><strong>Tracking:</strong> Centroid Tracker + Virtual Entry/Exit Line (prevents repeat counting)</div>
+        <div id="cvErrorMsg" style="margin-top:6px;color:var(--red);display:none;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Configured Mall Cameras</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Camera</th>
+              <th>Zone</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="cameraListTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/monitoring.js') }}"></script>
+{% endblock %}

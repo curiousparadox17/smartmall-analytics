@@ -1,0 +1,17 @@
+Flask>=3.0.0
+Flask-SQLAlchemy>=3.1.1
+SQLAlchemy>=2.0.20,<2.1.0
+psycopg2-binary>=2.9.9
+gunicorn>=21.2.0
+opencv-python-headless>=4.9.0; platform_system == "Linux"
+opencv-python>=4.9.0; platform_system != "Linux"
+numpy>=1.26.0
+pandas>=2.2.0
+scikit-learn>=1.4.0
+reportlab>=4.1.0
+Werkzeug>=3.0.0
+pytest>=8.0.0
+# Optional for YOLOv8 person detection (falls back gracefully to OpenCV Motion/HOG if not installed):
+# ultralytics>=8.1.0
+# Optional for MySQL production deployment:
+# PyMySQL>=1.1.0

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>System Settings &amp; Thresholds</h2>
+    <p class="page-subtitle">Configure mall metadata, density alert thresholds, staffing ratios, and camera sources</p>
+  </div>
+  <button class="btn btn-primary" id="saveSettingsBtn"><i class="bi bi-save"></i> Save All Settings</button>
+</div>
+
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">General &amp; Threshold Settings</div></div>
+    <form id="settingsForm">
+      <div class="form-group">
+        <label for="setMallName">Mall Name</label>
+        <input type="text" id="setMallName" class="form-control" required />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="setOperationMode">Operation Mode</label>
+          <select id="setOperationMode" class="form-control">
+            <option value="DEMO">DEMO MODE (Simulated Telemetry)</option>
+            <option value="LIVE_CAMERA">LIVE CAMERA MODE</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="setCameraSource">Default Camera Input</label>
+          <select id="setCameraSource" class="form-control">
+            <option value="sample">Sample Demo Video</option>
+            <option value="webcam">Local Webcam (Device 0)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="setModThresh">Moderate Threshold (%)</label>
+          <input type="number" id="setModThresh" class="form-control" min="10" max="80" required />
+        </div>
+        <div class="form-group">
+          <label for="setHighThresh">High Threshold (%)</label>
+          <input type="number" id="setHighThresh" class="form-control" min="20" max="95" required />
+        </div>
+        <div class="form-group">
+          <label for="setCritThresh">Critical Threshold (%)</label>
+          <input type="number" id="setCritThresh" class="form-control" min="50" max="100" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="setQueueThresh">Max Queue Wait Threshold (min)</label>
+          <input type="number" id="setQueueThresh" class="form-control" min="1" step="0.5" required />
+        </div>
+        <div class="form-group">
+          <label for="setStaffRatio">Staff Allocation Ratio (1 staff per N visitors)</label>
+          <input type="number" id="setStaffRatio" class="form-control" min="5" max="100" required />
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Camera Configuration</div></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Camera Name</th>
+            <th>Stream Source</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="settingsCamerasBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header"><div class="card-title">Zone Capacity &amp; Minimum Staffing Overrides</div></div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Zone Name</th>
+          <th>Maximum Capacity</th>
+          <th>Minimum Safety Staff</th>
+        </tr>
+      </thead>
+      <tbody id="settingsZonesBody"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

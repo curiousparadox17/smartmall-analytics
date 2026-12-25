@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>AI Crowd Prediction (Scikit-learn)</h2>
+    <p class="page-subtitle">Short-term crowd forecasting for the next 15, 30, and 60 minutes using historical patterns</p>
+  </div>
+  <button class="btn btn-purple" id="generatePredBtn"><i class="bi bi-cpu"></i> Train &amp; Generate Forecast</button>
+</div>
+
+<div class="info-banner" id="predModelBanner">
+  <i class="bi bi-stars"></i>
+  <span id="predModelText">Initializing ML model...</span>
+</div>
+
+<!-- Prediction Summary Cards -->
+<section class="kpi-grid">
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">+15 Min Forecast</div>
+        <div class="kpi-value" id="pred15Count">--</div>
+      </div>
+      <div class="kpi-icon blue"><i class="bi bi-clock"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span id="pred15Time">--</span>
+      <span class="badge badge-info" id="pred15Risk">--</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">+30 Min Forecast</div>
+        <div class="kpi-value" id="pred30Count">--</div>
+      </div>
+      <div class="kpi-icon cyan"><i class="bi bi-graph-up-arrow"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span id="pred30Time">--</span>
+      <span class="badge badge-info" id="pred30Risk">--</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">+60 Min Forecast</div>
+        <div class="kpi-value" id="pred60Count">--</div>
+      </div>
+      <div class="kpi-icon purple"><i class="bi bi-calendar-check"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span id="pred60Time">--</span>
+      <span class="badge badge-info" id="pred60Risk">--</span>
+    </div>
+  </div>
+
+  <div class="card kpi-card">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">Expected Busiest Zone</div>
+        <div class="kpi-value" style="font-size:1.25rem;" id="predBusiestZone">--</div>
+      </div>
+      <div class="kpi-icon orange"><i class="bi bi-fire"></i></div>
+    </div>
+    <div class="kpi-footer">
+      <span>Prep Window: <strong id="predPrepTime">--</strong></span>
+      <span class="badge badge-high" id="predOverallRisk">--</span>
+    </div>
+  </div>
+</section>
+
+<section class="grid-12-8">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Actual vs Predicted Crowd Trajectory</div>
+        <div class="card-subtitle">Solid line = historical/current telemetry &middot; Dashed purple = ML forecast</div>
+      </div>
+    </div>
+    <div class="chart-box">
+      <canvas id="predictionChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">AI Prediction Insights</div>
+        <div class="card-subtitle">Automated operational guidance</div>
+      </div>
+    </div>
+    <ul id="predInsightsList" style="list-style:none;display:flex;flex-direction:column;gap:10px;"></ul>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Zone-Wise Horizon Forecast</div>
+      <div class="card-subtitle">Projected visitor counts across +15m, +30m, and +60m</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Zone</th>
+          <th>Current</th>
+          <th>+15 Min</th>
+          <th>+30 Min</th>
+          <th>+60 Min</th>
+          <th>30m Delta</th>
+          <th>30m Risk</th>
+        </tr>
+      </thead>
+      <tbody id="zoneForecastTable"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/predictions.js') }}"></script>
+{% endblock %}

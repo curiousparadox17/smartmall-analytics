@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>Crowd Analytics</h2>
+    <p class="page-subtitle">Historical footfall trends, peak-hour behavior, and entry vs exit insights</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<section class="card" style="margin-bottom:20px;">
+  <div class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="analyticsStart">Start Date</label>
+      <input type="date" id="analyticsStart" class="form-control" />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="analyticsEnd">End Date</label>
+      <input type="date" id="analyticsEnd" class="form-control" />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="analyticsZone">Mall Zone</label>
+      <select id="analyticsZone" class="form-control">
+        <option value="all">All Mall Zones</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn btn-primary" id="applyAnalyticsFilterBtn"><i class="bi bi-funnel"></i> Apply Filters</button>
+    </div>
+  </div>
+</section>
+
+<!-- Analytical Insights Summary -->
+<section class="kpi-grid" style="grid-template-columns:repeat(3, minmax(0, 1fr));">
+  <div class="card kpi-card">
+    <div class="kpi-label">Busiest Day of Week</div>
+    <div class="kpi-value" style="font-size:1.5rem;" id="insightBusiestDay">--</div>
+    <div class="kpi-footer"><span>Peak Entry Window: <strong id="insightPeakTime">--</strong></span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Most vs Least Crowded Zone</div>
+    <div class="kpi-value" style="font-size:1.15rem;" id="insightMostCrowded">--</div>
+    <div class="kpi-footer"><span>Least Crowded: <strong id="insightLeastCrowded">--</strong></span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Average Daily Footfall</div>
+    <div class="kpi-value" style="font-size:1.5rem;" id="insightAvgFootfall">--</div>
+    <div class="kpi-footer"><span>Average Occupancy: <strong id="insightAvgOccPct">--</strong></span></div>
+  </div>
+</section>
+
+<!-- 7 Required Interactive Charts -->
+<section class="grid-2">
+  <div class="card">
+    <div class="card-header"><div class="card-title">1. Hourly Customer Footfall</div></div>
+    <div class="chart-box"><canvas id="chartHourly"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">2. Daily Customer Footfall</div></div>
+    <div class="chart-box"><canvas id="chartDaily"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">3. Weekly Crowd Comparison (Mon-Sun)</div></div>
+    <div class="chart-box"><canvas id="chartWeekly"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">4. Zone-Wise Customer Distribution</div></div>
+    <div class="chart-box"><canvas id="chartZoneDist"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">5. Peak-Hour Occupancy Analysis</div></div>
+    <div class="chart-box"><canvas id="chartPeakHours"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">6. Entry vs Exit Comparison</div></div>
+    <div class="chart-box"><canvas id="chartEntryExit"></canvas></div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header"><div class="card-title">7. Average Occupancy Trends (%)</div></div>
+  <div class="chart-box"><canvas id="chartOccTrend"></canvas></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

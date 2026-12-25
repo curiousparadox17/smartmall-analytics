@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} | {{ mall_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Fixed Dark Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="bi bi-building-check"></i></div>
+        <div>
+          <div class="brand-title" id="sidebarMallName">{{ mall_name }}</div>
+          <div class="brand-sub">AI Crowd &amp; Staff Platform</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Operations</div>
+        <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="/dashboard">
+          <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-link {% if active_page == 'monitoring' %}active{% endif %}" href="/monitoring">
+          <i class="bi bi-camera-video"></i><span>Live Monitoring</span>
+        </a>
+        <a class="nav-link {% if active_page == 'zones' %}active{% endif %}" href="/zones">
+          <i class="bi bi-grid-1x2"></i><span>Mall Zones</span>
+        </a>
+
+        <div class="nav-section-label">Intelligence</div>
+        <a class="nav-link {% if active_page == 'analytics' %}active{% endif %}" href="/analytics">
+          <i class="bi bi-bar-chart-line"></i><span>Crowd Analytics</span>
+        </a>
+        <a class="nav-link {% if active_page == 'predictions' %}active{% endif %}" href="/predictions">
+          <i class="bi bi-cpu"></i><span>Crowd Prediction</span>
+        </a>
+        <a class="nav-link {% if active_page == 'queues' %}active{% endif %}" href="/queues">
+          <i class="bi bi-hourglass-split"></i><span>Queue Monitoring</span>
+        </a>
+        <a class="nav-link {% if active_page == 'staff' %}active{% endif %}" href="/staff">
+          <i class="bi bi-people"></i><span>Staff Optimization</span>
+        </a>
+
+        <div class="nav-section-label">Governance</div>
+        <a class="nav-link {% if active_page == 'alerts' %}active{% endif %}" href="/alerts">
+          <i class="bi bi-bell"></i><span>Alerts &amp; Notifications</span>
+          <span class="nav-badge" id="sidebarAlertBadge" style="display:none;">0</span>
+        </a>
+        <a class="nav-link {% if active_page == 'reports' %}active{% endif %}" href="/reports">
+          <i class="bi bi-file-earmark-spreadsheet"></i><span>Reports</span>
+        </a>
+        <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="/settings">
+          <i class="bi bi-gear"></i><span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-pill">
+          <i class="bi bi-shield-check"></i>
+          <span>Privacy-First: Anonymous counting only (No Face ID)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="topbarMallName">{{ mall_name }} &middot; {{ page_title }}</h1>
+            <div class="topbar-datetime" id="liveClock">Loading system clock...</div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="text" id="globalSearchInput" aria-label="Search zones or pages" placeholder="Search zones or pages..." />
+          </div>
+
+          <button class="mode-badge-btn {% if operation_mode == 'DEMO' %}demo{% else %}live{% endif %}" id="modeSwitchBtn" title="Click to toggle Demo Mode / Live Camera Mode" aria-label="Toggle Demo or Live Camera mode">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="modeBadgeText">{{ 'DEMO MODE' if operation_mode == 'DEMO' else 'LIVE CAMERA MODE' }}</span>
+          </button>
+
+          <button class="btn btn-sm btn-outline" id="demoTickBtn" title="Advance simulated crowd & telemetry tick" aria-label="Advance simulated crowd and telemetry tick">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Simulate Tick
+          </button>
+
+          <a href="/alerts" class="icon-btn" title="View Alerts & Notifications" aria-label="View Alerts and Notifications">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <span class="notif-count" id="topbarAlertCount" style="display:none;">0</span>
+          </a>
+
+          <div class="admin-chip" aria-label="Signed in as Admin">
+            <div class="admin-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></div>
+            <div class="admin-meta">
+              <span class="admin-name">Admin</span>
+              <span class="admin-role">Operations</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content" id="mainContent" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>Queue Monitoring &amp; Waiting-Time Estimation</h2>
+    <p class="page-subtitle">Formula: Estimated Wait = (People in Queue &divide; Active Counters) &times; Avg Service Time</p>
+  </div>
+  <button class="btn btn-primary" id="openAddQueueBtn"><i class="bi bi-plus-lg"></i> Add / Configure Queue</button>
+</div>
+
+<section class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+  <div class="card kpi-card">
+    <div class="kpi-label">Total Customers in Queues</div>
+    <div class="kpi-value" id="qTotalPeople">--</div>
+    <div class="kpi-footer"><span>Across all monitored service points</span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Average Estimated Wait</div>
+    <div class="kpi-value" id="qAvgWait">--</div>
+    <div class="kpi-footer"><span>Threshold: <strong id="qThreshold">10.0 min</strong></span></div>
+  </div>
+  <div class="card kpi-card">
+    <div class="kpi-label">Congested Queues</div>
+    <div class="kpi-value" id="qWarnings" style="color:var(--red);">--</div>
+    <div class="kpi-footer"><span>Exceeding wait or size threshold</span></div>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:22px;">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Active Service Queues</div>
+      <div class="card-subtitle">Data source is clearly tagged (Simulated Demo vs Manual Admin Config)</div>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Queue Name</th>
+          <th>Zone</th>
+          <th>People in Queue</th>
+          <th>Active Counters</th>
+          <th>Avg Service (min)</th>
+          <th>Est. Waiting Time</th>
+          <th>Max Size</th>
+          <th>Status</th>
+          <th>Source</th>
+          <th>Configure</th>
+        </tr>
+      </thead>
+      <tbody id="queuesTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header"><div class="card-title">Queue Waiting Time Comparison (Minutes)</div></div>
+  <div class="chart-box-sm"><canvas id="queueWaitChart"></canvas></div>
+</section>
+
+<!-- Queue Modal -->
+<div class="modal-backdrop" id="queueModal">
+  <div class="modal-card">
+    <div class="card-header">
+      <h3 id="queueModalTitle">Configure Queue</h3>
+      <button class="btn btn-sm btn-outline" id="closeQueueModalBtn">&times;</button>
+    </div>
+    <form id="queueForm">
+      <input type="hidden" id="editQueueId" />
+      <div class="form-group">
+        <label for="queueNameInput">Queue Name *</label>
+        <input type="text" id="queueNameInput" class="form-control" required placeholder="e.g. Cinema Concessions" />
+      </div>
+      <div class="form-group">
+        <label for="queueZoneSelect">Mall Zone *</label>
+        <select id="queueZoneSelect" class="form-control" required></select>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="queuePeopleInput">People in Queue</label>
+          <input type="number" id="queuePeopleInput" class="form-control" min="0" value="12" required />
+        </div>
+        <div class="form-group">
+          <label for="queueCountersInput">Active Counters</label>
+          <input type="number" id="queueCountersInput" class="form-control" min="1" value="2" required />
+        </div>
+        <div class="form-group">
+          <label for="queueServiceInput">Avg Service Time (min)</label>
+          <input type="number" id="queueServiceInput" class="form-control" min="0.2" step="0.1" value="1.8" required />
+        </div>
+        <div class="form-group">
+          <label for="queueMaxInput">Max Recommended Size</label>
+          <input type="number" id="queueMaxInput" class="form-control" min="1" value="15" required />
+        </div>
+      </div>
+      <div style="padding:10px;background:#f8fafc;border-radius:8px;font-size:0.84rem;margin-bottom:12px;">
+        Live Formula Preview: <strong id="queueFormulaPreview">--</strong>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" id="cancelQueueModalBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save &amp; Recalculate</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/queues.js') }}"></script>
+{% endblock %}

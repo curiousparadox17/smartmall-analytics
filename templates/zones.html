@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>Mall Zone Management</h2>
+    <p class="page-subtitle">Configure capacity limits, staff assignments, and inspect zone-level crowd density</p>
+  </div>
+  <button class="btn btn-primary" id="openAddZoneBtn"><i class="bi bi-plus-lg"></i> Add New Zone</button>
+</div>
+
+<!-- Filters -->
+<section class="card" style="margin-bottom:20px;">
+  <div class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="zoneSearch">Search Zone</label>
+      <input type="text" id="zoneSearch" class="form-control" placeholder="Zone name or code..." />
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="floorFilter">Floor Filter</label>
+      <select id="floorFilter" class="form-control">
+        <option value="all">All Floors</option>
+        <option value="-1">Basement (-1)</option>
+        <option value="0">Ground Floor (0)</option>
+        <option value="1">Floor 1</option>
+        <option value="2">Floor 2</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="statusFilter">Crowd Status Filter</label>
+      <select id="statusFilter" class="form-control">
+        <option value="all">All Statuses</option>
+        <option value="Low">Low</option>
+        <option value="Moderate">Moderate</option>
+        <option value="High">High</option>
+        <option value="Critical">Critical</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn btn-outline" id="resetZoneFiltersBtn"><i class="bi bi-x-circle"></i> Reset Filters</button>
+    </div>
+  </div>
+</section>
+
+<!-- Zone Table -->
+<section class="card">
+  <div class="card-header">
+    <div>
+      <div class="card-title">Configured Mall Zones</div>
+      <div class="card-subtitle">Click any zone row to open its 24-hour historical trend modal</div>
+    </div>
+    <span class="badge badge-info" id="zonesCountBadge">0 Zones</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Zone ID</th>
+          <th>Zone Name</th>
+          <th>Floor</th>
+          <th>Max Capacity</th>
+          <th>Current Occupancy</th>
+          <th>Crowd Density</th>
+          <th>Assigned Staff</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="zonesTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Add / Edit Zone Modal -->
+<div class="modal-backdrop" id="zoneFormModal">
+  <div class="modal-card">
+    <div class="card-header">
+      <h3 id="zoneModalTitle">Add Mall Zone</h3>
+      <button class="btn btn-sm btn-outline" id="closeZoneModalBtn">&times;</button>
+    </div>
+    <form id="zoneForm">
+      <input type="hidden" id="editZoneId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="zoneNameInput">Zone Name *</label>
+          <input type="text" id="zoneNameInput" class="form-control" required placeholder="e.g. East Atrium" />
+        </div>
+        <div class="form-group">
+          <label for="zoneFloorInput">Floor Number</label>
+          <select id="zoneFloorInput" class="form-control">
+            <option value="-1">Basement (-1)</option>
+            <option value="0" selected>Ground Floor (0)</option>
+            <option value="1">Floor 1</option>
+            <option value="2">Floor 2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="zoneCapacityInput">Maximum Capacity *</label>
+          <input type="number" id="zoneCapacityInput" class="form-control" min="1" value="180" required />
+        </div>
+        <div class="form-group">
+          <label for="zoneOccupancyInput">Current Occupancy</label>
+          <input type="number" id="zoneOccupancyInput" class="form-control" min="0" value="45" required />
+        </div>
+        <div class="form-group">
+          <label for="zoneStaffInput">Assigned Staff</label>
+          <input type="number" id="zoneStaffInput" class="form-control" min="0" value="2" required />
+        </div>
+        <div class="form-group">
+          <label for="zoneCategoryInput">Category</label>
+          <select id="zoneCategoryInput" class="form-control">
+            <option value="Retail">Retail</option>
+            <option value="Dining">Dining</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Entry">Entry</option>
+            <option value="Parking">Parking</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
+        <button type="button" class="btn btn-outline" id="cancelZoneModalBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Zone</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Zone Detail Trend Modal -->
+<div class="modal-backdrop" id="zoneDetailModal">
+  <div class="modal-card" style="max-width:680px;">
+    <div class="card-header">
+      <div>
+        <h3 id="detailZoneTitle">Zone Statistics</h3>
+        <div class="card-subtitle" id="detailZoneMeta">--</div>
+      </div>
+      <button class="btn btn-sm btn-outline" id="closeDetailModalBtn">&times;</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:16px;">
+      <div style="padding:10px;background:#f8fafc;border-radius:10px;">
+        <div class="kpi-label">Current Occupancy</div>
+        <div style="font-size:1.4rem;font-weight:800;" id="detailCurrOcc">--</div>
+      </div>
+      <div style="padding:10px;background:#f8fafc;border-radius:10px;">
+        <div class="kpi-label">24h Average</div>
+        <div style="font-size:1.4rem;font-weight:800;" id="detailAvgOcc">--</div>
+      </div>
+      <div style="padding:10px;background:#f8fafc;border-radius:10px;">
+        <div class="kpi-label">24h Peak</div>
+        <div style="font-size:1.4rem;font-weight:800;" id="detailPeakOcc">--</div>
+      </div>
+    </div>
+    <div class="chart-box-sm">
+      <canvas id="zoneDetailChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/zones.js') }}"></script>
+{% endblock %}

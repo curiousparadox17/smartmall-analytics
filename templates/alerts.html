@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header-row">
+  <div>
+    <h2>Alerts &amp; Notifications</h2>
+    <p class="page-subtitle">Automated high-priority congestion, queue wait, and staff shortage alerts</p>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-primary" id="evaluateAlertsBtn"><i class="bi bi-shield-exclamation"></i> Evaluate Rules Now</button>
+    <button class="btn btn-outline" id="markAllReadBtn"><i class="bi bi-check2-all"></i> Mark All Read</button>
+    <button class="btn btn-danger" id="clearResolvedBtn"><i class="bi bi-trash"></i> Clear Resolved</button>
+  </div>
+</div>
+
+<section class="card" style="margin-bottom:20px;">
+  <div class="form-grid" style="align-items:end;">
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="alertPriorityFilter">Priority</label>
+      <select id="alertPriorityFilter" class="form-control">
+        <option value="all">All Priorities</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="alertZoneFilter">Mall Zone</label>
+      <select id="alertZoneFilter" class="form-control">
+        <option value="all">All Zones</option>
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0;">
+      <label for="alertStatusFilter">Status</label>
+      <select id="alertStatusFilter" class="form-control">
+        <option value="all">All Alerts</option>
+        <option value="unread">Unread Only</option>
+        <option value="resolved">Resolved Only</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <div class="card-title">System Alert Log</div>
+    <span class="badge badge-critical" id="alertsSummaryBadge">0 Unread</span>
+  </div>
+  <div id="alertsListContainer"></div>
+  <div class="pagination-bar" id="alertsPagination"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/alerts.js') }}"></script>
+{% endblock %}

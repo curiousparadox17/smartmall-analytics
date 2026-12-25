@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.tools/
+.venv/
+venv/
+*.db
+database/smart_mall.db
+PUBLIC_LINK.txt
+.env
